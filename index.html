@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="description" content="SPORT PREDICTOR AI – mobilny panel analityczny piłki nożnej PRE-MATCH">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+  <title>SPORT PREDICTOR AI</title>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">⚽</div>
+    <div class="brand">
+      <strong>SPORT PREDICTOR <span>AI</span></strong>
+      <small>FOOTBALL · PRE-MATCH</small>
+    </div>
+    <div class="status"><i></i> DEMO</div>
+  </header>
+
+  <main>
+    <section class="intro">
+      <p class="eyebrow">GLOBAL FOOTBALL ANALYTICS</p>
+      <h1>Panel analityczny</h1>
+      <p class="muted">Prognozy przedmeczowe, prawdopodobieństwa i wykrywanie odwrócenia wyniku HT/FT.</p>
+    </section>
+
+    <section class="stats-grid" aria-label="Podsumowanie">
+      <article class="stat"><span>Mecze demo</span><b id="match-count">3</b></article>
+      <article class="stat"><span>Sygnały łamaka</span><b id="signal-count">1</b></article>
+      <article class="stat"><span>Tryb</span><b class="green">PRE</b></article>
+    </section>
+
+    <nav class="tabs" aria-label="Nawigacja">
+      <button class="tab active" data-tab="dashboard">Przegląd</button>
+      <button class="tab" data-tab="predictor">Predictor</button>
+      <button class="tab" data-tab="lamak">Lamak Hunter</button>
+      <button class="tab" data-tab="history">Historia</button>
+    </nav>
+
+    <section id="dashboard" class="view active">
+      <div class="section-head">
+        <div><p class="eyebrow">SKANER SPOTKAŃ</p><h2>Najciekawsze mecze</h2></div>
+        <span class="pill">DANE DEMO</span>
+      </div>
+      <div id="match-cards" class="cards"></div>
+      <div class="notice">
+        <b>Ważne</b>
+        <p>To demonstracyjne spotkania i fikcyjne dane. Aplikacja nie pobiera jeszcze terminarzy, składów ani kursów na żywo.</p>
+      </div>
+    </section>
+
+    <section id="predictor" class="view">
+      <div class="section-head"><div><p class="eyebrow">MODEL STATYSTYCZNY</p><h2>Predictor</h2></div></div>
+      <p class="muted">Przykładowe prawdopodobieństwa 1X2 i wyniku dokładnego. Nie są gwarancją rezultatu.</p>
+      <div id="predictor-list" class="cards"></div>
+    </section>
+
+    <section id="lamak" class="view">
+      <div class="section-head"><div><p class="eyebrow">HT / FT REVERSAL</p><h2>Lamak Hunter</h2></div><span class="pill amber">TYLKO 1/2 · 2/1</span></div>
+      <div class="definition">
+        <div><b>1/2</b><span>Gospodarze prowadzą do przerwy, goście wygrywają mecz.</span></div>
+        <div><b>2/1</b><span>Goście prowadzą do przerwy, gospodarze wygrywają mecz.</span></div>
+      </div>
+      <div id="lamak-list" class="cards"></div>
+      <div class="notice"><b>Jak czytać sygnał?</b><p>Wskaźnik łamaka jest rankingiem diagnostycznym, a nie prawdopodobieństwem. P(1/2) i P(2/1) są prezentowane osobno.</p></div>
+    </section>
+
+    <section id="history" class="view">
+      <div class="section-head"><div><p class="eyebrow">MODEL TRACKING</p><h2>Historia prognoz</h2></div></div>
+      <div class="empty">
+        <div class="empty-icon">◷</div>
+        <b>Brak zapisanych prognoz</b>
+        <p>W pełnej wersji historia będzie przechowywać prognozy zamrożone przed rozpoczęciem spotkań oraz ich późniejszą weryfikację.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <span>SPORT PREDICTOR AI · MVP MOBILE</span>
+    <span>Analiza statystyczna, nie porada bukmacherska.</span>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "SPORT PREDICTOR AI",
+  "short_name": "SPORT AI",
+  "description": "Mobilny panel analityczny piłki nożnej PRE-MATCH",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "lang": "pl"
+}
