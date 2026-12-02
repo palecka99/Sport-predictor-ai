@@ -1,0 +1,6 @@
+{
+  "source": "OpenFootball football.json (public-domain data)",
+  "updated_at": null,
+  "status": "awaiting_first_github_actions_run",
+  "matches": []
+}

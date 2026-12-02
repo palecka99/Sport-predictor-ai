@@ -1,30 +1,66 @@
-const matches=[
- {id:"DEMO001",league:"Demo League",kickoff:"Przykład · 1 grudnia, 18:00",home:"North City",away:"South United",p1:62,pX:23,p2:15,score:"1:0",scoreP:14,p12:5.8,p21:3.1,signal:72,quality:75},
- {id:"DEMO002",league:"Demo League",kickoff:"Przykład · 1 grudnia, 20:00",home:"Red Athletic",away:"Blue Town",p1:31,pX:27,p2:42,score:"1:1",scoreP:12,p12:4.2,p21:6.7,signal:81,quality:75},
- {id:"DEMO003",league:"Demo League",kickoff:"Przykład · 2 grudnia, 19:45",home:"East FC",away:"West Rovers",p1:69,pX:20,p2:11,score:"2:0",scoreP:16,p12:2.1,p21:1.4,signal:28,quality:75}
-];
-const pct=n=>`${n.toFixed(1)}%`;
-function card(m,mode="all"){
- const meta=`<div class="match-meta"><span>${m.league}</span><span>${m.kickoff}</span></div>`;
- const teams=`<div class="teams"><div class="team">${m.home}</div><div class="vs">VS</div><div class="team">${m.away}</div></div>`;
- if(mode==="lamak"){
-  return `<article class="match-card">${meta}${teams}<div class="divider"></div>
-   <div class="details"><div class="detail"><span>P(1/2) · HT/FT</span><b>${pct(m.p12)}</b></div><div class="detail"><span>P(2/1) · HT/FT</span><b>${pct(m.p21)}</b></div></div>
-   <div class="signal-line"><span>Wskaźnik łamaka</span><b class="signal">${m.signal}/100</b></div><div class="bar"><i style="width:${m.signal}%"></i></div>
-   <div class="match-meta" style="margin:10px 0 0"><span>Jakość danych: ${m.quality}/100</span><span>Wyłącznie 1/2 i 2/1</span></div></article>`;
- }
- return `<article class="match-card">${meta}${teams}<div class="divider"></div>
-  <div class="prob-row"><div class="prob"><span>Gospodarze</span><b>${m.p1}%</b></div><div class="prob"><span>Remis</span><b>${m.pX}%</b></div><div class="prob"><span>Goście</span><b>${m.p2}%</b></div></div>
-  <div class="details"><div class="detail"><span>Wynik dokładny – przykład</span><b>${m.score} · ${m.scoreP}%</b></div><div class="detail"><span>Najwyższy sygnał HT/FT</span><b>${pct(Math.max(m.p12,m.p21))}</b></div></div></article>`;
-}
-document.getElementById("match-count").textContent=matches.length;
-document.getElementById("signal-count").textContent=matches.filter(m=>m.signal>=60).length;
-document.getElementById("match-cards").innerHTML=matches.map(m=>card(m)).join("");
-document.getElementById("predictor-list").innerHTML=[...matches].sort((a,b)=>Math.max(b.p1,b.pX,b.p2)-Math.max(a.p1,a.pX,a.p2)).map(m=>card(m)).join("");
-document.getElementById("lamak-list").innerHTML=[...matches].filter(m=>m.signal>=50).sort((a,b)=>b.signal-a.signal).map(m=>card(m,"lamak")).join("")||'<div class="empty">Brak spotkań spełniających próg sygnału.</div>';
-document.querySelectorAll(".tab").forEach(btn=>btn.addEventListener("click",()=>{
- document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
- document.querySelectorAll(".view").forEach(x=>x.classList.remove("active"));
- btn.classList.add("active");document.getElementById(btn.dataset.tab).classList.add("active");
-}));
-if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
+/* SPORT PREDICTOR AI — data-connected football edition
+   This release displays sourced fixtures/results only. It does NOT fabricate predictions. */
+(() => {
+  "use strict";
+  const DATA_URL = "./data/matches.json";
+  const $ = (s) => document.querySelector(s);
+  const esc = (v) => String(v ?? "").replace(/[&<>"']/g, c => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  }[c]));
+  const dateLabel = (v) => {
+    if (!v) return "Data meczu nieznana";
+    const d = new Date(v + (String(v).length === 10 ? "T12:00:00Z" : ""));
+    return Number.isNaN(d.getTime()) ? v : d.toLocaleString("pl-PL", {
+      dateStyle:"medium", timeStyle: v.length > 10 ? "short" : undefined
+    });
+  };
+  const setText = (selector, value) => { const el=$(selector); if(el) el.textContent=value; };
+  const get = async () => {
+    const res = await fetch(DATA_URL + "?v=" + Date.now(), {cache:"no-store"});
+    if (!res.ok) throw new Error("Nie udało się pobrać pliku danych ("+res.status+").");
+    return res.json();
+  };
+  function renderMatches(data) {
+    const matches = Array.isArray(data.matches) ? data.matches : [];
+    const upcoming = matches.filter(m => !m.status || m.status === "scheduled");
+    const finished = matches.filter(m => m.status === "finished");
+    setText("#match-count", String(upcoming.length));
+    setText("#signal-count", "0");
+    const host = $("#match-cards");
+    if (host) {
+      host.innerHTML = upcoming.length ? upcoming.map(m => `
+        <article class="match-card">
+          <div class="match-meta">${esc(m.competition || "Rozgrywki")} · ${esc(dateLabel(m.date))}</div>
+          <div class="match-teams"><strong>${esc(m.home)}</strong><span>—</span><strong>${esc(m.away)}</strong></div>
+          <div class="match-note">Brak zweryfikowanej prognozy — dane statystyczne i model nie są jeszcze podłączone.</div>
+        </article>`).join("") : `<p>Brak nadchodzących spotkań w aktualnym zbiorze.</p>`;
+    }
+    const p = $("#predictor-list");
+    if (p) p.innerHTML = `<p>Moduł Predictor: oczekuje na dane historyczne i walidowany model. Nie wyświetlamy fikcyjnych prawdopodobieństw 1X2 ani dokładnych wyników.</p>`;
+    const l = $("#lamak-list");
+    if (l) l.innerHTML = `<p>LAMAK HUNTER: brak danych HT i zweryfikowanego modelu. Scenariusze 1/2 oraz 2/1 pozostają nieaktywne do czasu pozyskania danych połówkowych.</p>`;
+    const status = $("#data-status");
+    if (status) status.textContent = `Źródło: ${data.source || "OpenFootball"} · aktualizacja: ${data.updated_at || "brak metadanych"} · ${matches.length} spotkań (${upcoming.length} nadchodzących, ${finished.length} zakończonych).`;
+  }
+  async function init() {
+    try { renderMatches(await get()); }
+    catch (e) {
+      setText("#match-count", "—"); setText("#signal-count", "0");
+      const host=$("#match-cards");
+      if(host) host.innerHTML=`<p>Nie można pobrać danych. ${esc(e.message)} Sprawdź połączenie lub uruchom aktualizację GitHub Actions.</p>`;
+      const p=$("#predictor-list"); if(p) p.textContent="Prognozy wyłączone: brak danych.";
+      const l=$("#lamak-list"); if(l) l.textContent="LAMAK HUNTER wyłączony: brak danych HT.";
+    }
+  }
+  document.addEventListener("DOMContentLoaded", () => {
+    document.querySelectorAll(".tab").forEach(tab => tab.addEventListener("click", () => {
+      const target = tab.dataset.target || tab.dataset.view || tab.getAttribute("href");
+      document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t===tab));
+      document.querySelectorAll(".view").forEach(v => {
+        v.classList.toggle("active", v.id === String(target || "").replace(/^#/,""));
+        v.hidden = v.id !== String(target || "").replace(/^#/,"");
+      });
+    }));
+    init();
+  });
+})();
